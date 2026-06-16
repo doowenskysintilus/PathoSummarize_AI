@@ -1,0 +1,82 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: api
+      args:
+        BASE_IMAGE: ${BASE_IMAGE:-python:3.11-slim}
+    env_file:
+      - .env
+    environment:
+      PYTHONPATH: /app/src
+      APP_ENV: ${APP_ENV:-dev}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./:/app
+    restart: unless-stopped
+
+  streamlit:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: streamlit
+      args:
+        BASE_IMAGE: ${BASE_IMAGE:-python:3.11-slim}
+    env_file:
+      - .env
+    environment:
+      PYTHONPATH: /app/src
+      APP_ENV: ${APP_ENV:-dev}
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./:/app
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  api-gpu:
+    profiles: ["gpu"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: api
+      args:
+        BASE_IMAGE: ${GPU_BASE_IMAGE:-python:3.11-slim}
+    env_file:
+      - .env
+    environment:
+      PYTHONPATH: /app/src
+      APP_ENV: ${APP_ENV:-dev}
+      MODEL_DEVICE_MAP: auto
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./:/app
+    gpus: all
+    restart: unless-stopped
+
+  streamlit-gpu:
+    profiles: ["gpu"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: streamlit
+      args:
+        BASE_IMAGE: ${GPU_BASE_IMAGE:-python:3.11-slim}
+    env_file:
+      - .env
+    environment:
+      PYTHONPATH: /app/src
+      APP_ENV: ${APP_ENV:-dev}
+      MODEL_DEVICE_MAP: auto
+    ports:
+      - "8502:8501"
+    volumes:
+      - ./:/app
+    depends_on:
+      - api-gpu
+    gpus: all
+    restart: unless-stopped

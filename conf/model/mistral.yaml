@@ -1,0 +1,8 @@
+name: mistral
+provider: huggingface
+model_id: mistralai/Mistral-7B-Instruct-v0.3
+tokenizer_id: mistralai/Mistral-7B-Instruct-v0.3
+trust_remote_code: false
+torch_dtype: bfloat16
+use_flash_attention: true
+max_seq_length: 4096

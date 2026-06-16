@@ -1,0 +1,35 @@
+defaults:
+  - model: mistral
+  - training: lora
+  - data: mimic
+  - experiment: exp_lora
+  - rag: default
+  - _self_
+
+project_name: pathosummarize_ai
+seed: 42
+
+paths:
+  project_root: ${hydra:runtime.cwd}
+  models_dir: models
+  artifacts_dir: artifacts
+
+logging:
+  level: INFO
+  format: text
+  file: ${paths.project_root}/logs/train.log
+
+secrets:
+  env_file: .env
+  required:
+    - APP_ENV
+    - HF_TOKEN
+
+hydra:
+  run:
+    dir: outputs/${now:%Y-%m-%d}/${now:%H-%M-%S}
+  sweep:
+    dir: multirun/${now:%Y-%m-%d}/${now:%H-%M-%S}
+    subdir: ${hydra.job.num}_${model.name}_${training.name}
+  job:
+    chdir: true

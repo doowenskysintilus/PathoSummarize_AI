@@ -1,0 +1,6 @@
+name: exp_lora
+notes: baseline_lora_mistral_for_patient_summarization
+tags:
+  - lora
+  - patient-summary
+  - reproducible

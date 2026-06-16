@@ -1,0 +1,45 @@
+name: lint
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+
+jobs:
+  lint-and-typecheck:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Create virtual environment
+        run: python -m venv PathoSummarize
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          source PathoSummarize/bin/activate
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-cov ruff mypy httpx
+
+      - name: Ruff check
+        shell: bash
+        run: |
+          source PathoSummarize/bin/activate
+          ruff check src api app tests
+
+      - name: Mypy check
+        shell: bash
+        run: |
+          source PathoSummarize/bin/activate
+          mypy src api app

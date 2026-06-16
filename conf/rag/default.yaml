@@ -1,0 +1,19 @@
+backend: faiss
+
+embeddings:
+  model_name: sentence-transformers/all-MiniLM-L6-v2
+  normalize_embeddings: true
+  batch_size: 32
+  device: cpu
+
+chunking:
+  chunk_size: 800
+  chunk_overlap: 120
+
+store:
+  backend: ${rag.backend}
+  persist_dir: ${paths.artifacts_dir}/vector_store
+  collection_name: patient_journey_rag
+
+retrieval:
+  top_k: 4

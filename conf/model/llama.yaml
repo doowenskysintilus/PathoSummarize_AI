@@ -1,0 +1,8 @@
+name: llama
+provider: huggingface
+model_id: meta-llama/Meta-Llama-3-8B-Instruct
+tokenizer_id: meta-llama/Meta-Llama-3-8B-Instruct
+trust_remote_code: false
+torch_dtype: bfloat16
+use_flash_attention: true
+max_seq_length: 4096

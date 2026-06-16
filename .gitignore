@@ -1,0 +1,31 @@
+# Secrets
+.env
+
+# Local Python environment
+PathoSummarize/
+.venv/
+venv/
+
+# Python caches and build artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Runtime outputs
+outputs/
+multirun/
+models/
+artifacts/
+logs/
+
+# Editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db

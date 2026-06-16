@@ -1,0 +1,43 @@
+name: mimic
+
+task_name: patient_journey_summarization
+train_path: ${paths.project_root}/data/processed/train.jsonl
+validation_path: ${paths.project_root}/data/processed/validation.jsonl
+test_path: ${paths.project_root}/data/processed/test.jsonl
+text_field: clinical_notes
+target_field: target_summary
+id_field: patient_id
+
+preprocessing:
+  lowercase: false
+  strip_whitespace: true
+  remove_extra_newlines: true
+  max_input_tokens: 3072
+  max_target_tokens: 512
+  truncation: true
+  padding: longest
+
+prompting:
+  system_prompt: |
+    You are a clinical summarization assistant.
+    Generate a concise, factual patient journey summary from the provided records.
+    Preserve chronology, key diagnoses, treatments, and outcomes.
+    Do not invent information.
+  template: |
+    [PATIENT_RECORDS]
+    {clinical_notes}
+
+    [EXPECTED_SUMMARY]
+
+split:
+  strategy: predefined_files
+  train_ratio: 0.8
+  validation_ratio: 0.1
+  test_ratio: 0.1
+
+quality_checks:
+  require_non_empty_input: true
+  require_non_empty_target: true
+  drop_duplicates: true
+  min_input_chars: 50
+  min_target_chars: 30

@@ -1,0 +1,92 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: ci
+      HF_TOKEN: dummy-token
+      PYTHONPATH: ${{ github.workspace }}/src
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Create virtual environment
+        run: python -m venv PathoSummarize
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          source PathoSummarize/bin/activate
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-cov ruff mypy httpx
+
+      - name: Compile Python sources
+        shell: bash
+        run: |
+          source PathoSummarize/bin/activate
+          python -m compileall src api app tests
+
+      - name: Run tests
+        shell: bash
+        run: |
+          source PathoSummarize/bin/activate
+          pytest
+
+      - name: Verify Hydra composition
+        shell: bash
+        run: |
+          source PathoSummarize/bin/activate
+          python - <<'PY'
+          from pathlib import Path
+          from hydra import compose, initialize_config_dir
+
+          project_root = Path.cwd()
+          with initialize_config_dir(config_dir=str(project_root / 'conf'), version_base='1.3'):
+              cfg = compose(
+                  config_name='config',
+                  overrides=['model=mistral', 'training=lora', 'data=mimic', 'rag=default'],
+              )
+
+          assert cfg.model.name == 'mistral'
+          assert cfg.training.name == 'lora'
+          assert cfg.data.name == 'mimic'
+          assert cfg.rag.backend == 'faiss'
+          print('Hydra composition verified successfully.')
+          PY
+
+      - name: Verify Hydra sweep matrix
+        shell: bash
+        run: |
+          source PathoSummarize/bin/activate
+          python - <<'PY'
+          from pathlib import Path
+          from hydra import compose, initialize_config_dir
+
+          project_root = Path.cwd()
+          combos = [
+              ['model=mistral', 'training=lora'],
+              ['model=llama', 'training=qlora'],
+          ]
+
+          with initialize_config_dir(config_dir=str(project_root / 'conf'), version_base='1.3'):
+              for overrides in combos:
+                  cfg = compose(config_name='config', overrides=overrides)
+                  assert cfg.model.name in {'mistral', 'llama'}
+                  assert cfg.training.name in {'lora', 'qlora'}
+
+          print('Hydra sweep combinations verified successfully.')
+          PY
